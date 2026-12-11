@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MKTG 361">
+<meta name="theme-color" content="#0f172a">
+<title>MKTG 361 Study Quiz</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 1.8rem;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    background: var(--card);
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .question {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 1.05rem;
+    text-align: left;
+  }
+  .letter {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffe14a;
+    color: #1a1203;
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .option-text {
+    color: #f8fafc;
+    font-weight: 600;
+  }
+  .option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: #1e3a8a33;
+  }
+  .option.correct {
+    border-color: var(--correct);
+    background: #14532d;
+  }
+  .option.wrong {
+    border-color: var(--wrong);
+    background: #7f1d1d;
+  }
+  .option.disabled {
+    cursor: default;
+  }
+  .feedback {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 500;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: #14532d;
+    color: #bbf7d0;
+  }
+  .feedback.wrong {
+    background: #7f1d1d;
+    color: #fecaca;
+  }
+  .next-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #2563eb; }
+  .done {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .done h2 { color: var(--correct); margin-bottom: 12px; }
+  .reset-btn, .start-btn {
+    padding: 12px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .reset-btn { background: #475569; }
+  .hidden { display: none; }
+  .progress-bar {
+    height: 6px;
+    background: #334155;
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>MKTG 361 Study Quiz</h1>
+  <p class="subtitle">Chapters 15–17, 19, 20 • Missed questions recycle until correct • Answer position always changes</p>
+
+  <div class="stats">
+    <div>Mastered: <strong id="mastered">0</strong> / <span id="total">0</span></div>
+    <div>Remaining: <strong id="remaining">0</strong></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <div id="start-screen" class="card" style="text-align:center; padding:40px 20px;">
+    <h2>Ready to study?</h2>
+    <p>Questions are pulled from your guided notetakers. Wrong answers come back later, and the correct choice moves to a different letter.</p>
+    <p>On iPhone, stay in Safari. Tap Share, then Add to Home Screen.</p>
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div id="quiz" class="card hidden">
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+  </div>
+
+  <div id="done-screen" class="card done hidden">
+    <h2>All questions mastered!</h2>
+    <p>You got every question correct. Great work.</p>
+    <button class="reset-btn" onclick="resetProgress()">Reset & Study Again</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // Chapter 15
+  {q: "Any paid form of nonpersonal presentation and promotion of ideas, goods, or services by an identified sponsor is called:", correct: "Advertising", distractors: ["Public relations", "Personal selling", "Sales promotion"]},
+  {q: "Informative advertising is used heavily when introducing a new product category. Its main objective is to:", correct: "Build primary demand", distractors: ["Create brand preference", "Maintain customer relationships", "Compare with competitors"]},
+  {q: "Persuasive advertising becomes more important as competition increases. Its aim is to:", correct: "Differentiate products and create brand preferences", distractors: ["Build primary demand", "Remind consumers of mature products", "Reduce advertising costs"]},
+  {q: "Comparative advertising in which a company directly or indirectly compares its brand with competitors often creates:", correct: "Controversy", distractors: ["Higher loyalty", "Lower costs", "Faster sales"]},
+  {q: "Reminder advertising helps mature products:", correct: "Maintain customer relationships and keep consumers thinking about them", distractors: ["Build primary demand", "Introduce new categories", "Compare with competitors"]},
+  {q: "What type of brands requires heavy advertising to set them apart from similar products?", correct: "Brands that are hard to differentiate", distractors: ["Strongly differentiated brands", "Luxury brands", "New product categories"]},
+  {q: "When the product differs greatly from those of competitors, advertising can:", correct: "Highlight the differences and build preference", distractors: ["Focus only on price", "Avoid any claims", "Reduce media spend"]},
+  {q: "A significant downside of cutting advertising spend is that:", correct: "Brand awareness and market share can drop", distractors: ["Sales always increase immediately", "Competitors stop advertising", "Costs rise automatically"]},
+  {q: "The aim of advertainment is to make an advertisement so useful or entertaining that people:", correct: "Want to watch it", distractors: ["Ignore it", "Complain about it", "Skip it immediately"]},
+  {q: "Embedding a product as a prop in a television program or movie is an example of:", correct: "Brand integration", distractors: ["Native advertising", "Comparative advertising", "Reminder advertising"]},
+  {q: "A form of brand integration designed to look like the surrounding content in form and function is called:", correct: "Native advertising", distractors: ["Advertainment", "Comparative advertising", "Public relations"]},
+  {q: "The first step in creating effective advertising content is to:", correct: "Identify the core message based on benefits and brand positioning", distractors: ["Choose the media vehicle", "Set the budget", "Evaluate sales impact"]},
+  {q: "Developing an effective message strategy begins with identifying:", correct: "Customer benefits that can be used as advertising appeals", distractors: ["Media costs", "Competitor budgets", "Sales targets"]},
+  {q: "After creating a message strategy statement, the advertiser must develop a compelling:", correct: "Big idea / creative concept", distractors: ["Media schedule", "Budget allocation", "Sales forecast"]},
+  {q: "Characteristics that an advertising appeal should have include meaningful, believable, and:", correct: "Distinctive", distractors: ["Expensive", "Controversial", "Long"]},
+  {q: "Reach is the percentage of people in a target market who are:", correct: "Exposed to an ad campaign during a given time period", distractors: ["Converted into buyers", "Reached by salespeople", "Responding to coupons"]},
+  {q: "A specific communication task to be accomplished with a specific target audience during a specific period is known as an:", correct: "Advertising objective", distractors: ["Media plan", "Creative concept", "Budget allocation"]},
+  {q: "When selecting a media vehicle, the media planner looks at total cost and at the:", correct: "Cost per thousand (cost-effectiveness)", distractors: ["Celebrity endorsement fees", "Production time", "Sales commission rates"]},
+  {q: "Public relations is a promotion tool involved in engaging the company's various communities and building good associations with them. It can have the same impact on public awareness as advertising at:", correct: "Much lower costs", distractors: ["Much higher costs", "The same costs", "No measurable costs"]},
+  {q: "Regular contact with journalists and news media outlets is termed:", correct: "Press relations / media relations", distractors: ["Lobbying", "Investor relations", "Development"]},
+  {q: "Building and maintaining relations with legislators and government officials to influence legislation and regulation is called:", correct: "Lobbying", distractors: ["Investor relations", "Press relations", "Fundraising"]},
+  {q: "The rise of social media and digital platforms transformed the role of public relations and moved it:", correct: "From the back office to the forefront of brand development and customer engagement", distractors: ["To a less important support function", "Only to crisis management", "Away from external audiences"]},
+
+  // Chapter 16
+  {q: "The best source of leads is:", correct: "Referrals from satisfied customers", distractors: ["Cold calling lists", "Purchased databases", "Trade show booths only"]},
+  {q: "Prospects can be qualified by looking at their financial ability, volume of business, special needs, location, and:", correct: "Possibilities for growth", distractors: ["Personal hobbies", "Number of employees only", "Office location only"]},
+  {q: "The stage when salespeople identify qualified potential customers is:", correct: "Prospecting and qualifying", distractors: ["Preapproach", "Approach", "Presentation"]},
+  {q: "After a salesperson has qualified a number of leads, the most likely next step in the selling process is:", correct: "Preapproach", distractors: ["Closing", "Follow-up", "Presentation"]},
+  {q: "Before calling on a prospect, the salesperson should learn as much as possible about the organization and its buyers. This step is known as:", correct: "Preapproach", distractors: ["Approach", "Prospecting", "Closing"]},
+  {q: "During the presentation and demonstration, the goal should be to show how the company's products:", correct: "Fit the customer's needs and add value", distractors: ["Are the cheapest available", "Have the longest warranty only", "Are available immediately"]},
+  {q: "Qualities that buyers like most in salespeople include good listeners, empathy, honesty, dependability, and:", correct: "Helpfulness", distractors: ["Aggressiveness", "High pressure tactics", "Frequent discounts"]},
+  {q: "A strong close includes asking for the order, reviewing points of agreement, and:", correct: "Offering special reasons to act now", distractors: ["Leaving without a decision", "Lowering the price automatically", "Ending the meeting early"]},
+  {q: "Asking for the order is:", correct: "Closing the deal", distractors: ["The approach", "Prospecting", "Follow-up"]},
+  {q: "After closing the sale, ensuring the customer is satisfied and securing repeat business is the:", correct: "Follow-up stage", distractors: ["Preapproach stage", "Presentation stage", "Qualifying stage"]},
+  {q: "Companies want their salespeople to practice relationship marketing by delivering superior customer value and:", correct: "Capturing a fair return on that value", distractors: ["Always discounting", "Avoiding follow-up", "Focusing only on new customers"]},
+  {q: "Sales promotion consists of:", correct: "Short-term incentives to encourage the purchase or sale of a product or service", distractors: ["Long-term brand building only", "Paid nonpersonal advertising", "Personal selling visits"]},
+  {q: "Examples of consumer promotions include email blasts, flash sales, BOGOs, door-buster sales, price packs, and:", correct: "Loyalty bonuses", distractors: ["Trade allowances", "Sales force contests", "Investor presentations"]},
+  {q: "The influx of promotional offers has reduced or removed the urgency to buy. This is known as:", correct: "Promotion clutter", distractors: ["Brand equity", "Media engagement", "Native advertising"]},
+  {q: "Coupons or price packs offer consumers:", correct: "Savings off the regular price of a product", distractors: ["Free products with no purchase", "Long-term brand experiences", "Media exposure"]},
+  {q: "Goods offered either free or at low cost as an incentive to buy the main product are called:", correct: "Premiums", distractors: ["Coupons", "Contests", "Trade promotions"]},
+  {q: "A promotion that calls for consumers to submit their names for a drawing is a:", correct: "Sweepstakes", distractors: ["Contest", "Premium", "Loyalty program"]},
+  {q: "Displays, signs, or product setups placed right where the buying happens to grab attention and trigger impulse buying are:", correct: "Point-of-purchase (POP) promotions", distractors: ["Trade promotions", "Frequency programs", "Email blasts"]},
+  {q: "Trade promotions are targeted toward:", correct: "Retailers and wholesalers", distractors: ["Final consumers only", "Investors only", "Government agencies"]},
+  {q: "Structured programs that reward customers for repeat purchases are called:", correct: "Frequency programs / loyalty programs", distractors: ["Sweepstakes", "Price packs", "Comparative advertising"]},
+
+  // Chapter 17
+  {q: "Digital marketing is the use of technology-intensive platforms such as the Internet, mobile networks, and social media to:", correct: "Engage directly with targeted consumers", distractors: ["Replace all personal selling", "Avoid measuring results", "Focus only on traditional media"]},
+  {q: "Direct-to-consumer (DTC) brands skip traditional retail so they can build:", correct: "Direct relationships with customers and personalize what they offer", distractors: ["Only wholesale relationships", "Higher intermediary costs", "Less data on customers"]},
+  {q: "Location-based digital marketing can fine-tune the targeting of messages to consumers based on their:", correct: "Physical location", distractors: ["Credit score only", "Age only", "Preferred language only"]},
+  {q: "Detailed, nuanced, and tangible representations of prototypical consumers to be targeted by the digital campaign are called:", correct: "Digital personas", distractors: ["Buyer personas only", "Market segments", "Demographic tables"]},
+  {q: "Integrating data from different sources such as cookies, pixels, location tracking, and more to build a comprehensive picture of consumer behavior is known as:", correct: "Data fusion / omnichannel data integration", distractors: ["A/B testing", "Permission-based marketing", "Native advertising"]},
+  {q: "Testing the impact of various promotion strategies on sales prior to rolling out a nationwide campaign is known as:", correct: "A/B testing / experimentation", distractors: ["Content marketing", "Viral marketing", "Brand integration"]},
+  {q: "Companies that engage in omnichannel retailing use:", correct: "Both offline and online marketing channels", distractors: ["Only online channels", "Only offline channels", "Only social media"]},
+  {q: "For omnichannel to work, channel managers should be rewarded on:", correct: "Overall results / total profit", distractors: ["Only their own channel sales", "Number of emails sent", "Social media followers"]},
+  {q: "Most legitimate marketers practice permission-based email marketing, sending only emails to customers who:", correct: "Opt-in and choose what they want to receive", distractors: ["Have not opted out", "Visited the website once", "Have a public email address"]},
+  {q: "Online ads that incorporate animation, video, sound, and interactivity are called:", correct: "Rich media ads", distractors: ["Search ads", "Contextual ads", "Native ads only"]},
+  {q: "Viral marketing involves creating a marketing event that is so infectious that customers will seek it out or:", correct: "Pass it along to their friends", distractors: ["Ignore it", "Complain about it", "Request a refund"]},
+  {q: "Presenting brand-related content that engages consumers and creates a customer community behind a brand is called:", correct: "Brand content / content marketing", distractors: ["Performance marketing", "Direct response only", "Sales promotion"]},
+  {q: "The most effective way for companies to attract new and returning visitors to their websites is to:", correct: "Create engaging, useful content", distractors: ["Use only pop-up ads", "Require registration immediately", "Limit content to product specs"]},
+  {q: "AI enables real-time personalization by analyzing consumer data and adapting content, offers, and messaging:", correct: "To individual preferences instantly across digital channels", distractors: ["Only once per month", "Based on competitor actions only", "Without any data"]},
+  {q: "What is regarded as the biggest issue of public policy and ethics confronting the direct marketing industry?", correct: "Privacy", distractors: ["Pricing", "Distribution", "Product quality"]},
+  {q: "Apple’s app store is an example of a:", correct: "Walled garden", distractors: ["Open marketplace", "Free platform", "Public utility"]},
+  {q: "When consumers are locked into integrated technology offerings through interconnected devices and bundled services, making it difficult to switch, it is termed:", correct: "Lock-in", distractors: ["Permission marketing", "Omnichannel", "Native advertising"]},
+  {q: "To enable customers to opt out of seeing particular ads, marketers use a(n):", correct: "AdChoices icon / privacy notice", distractors: ["Cookie banner only", "Unsubscribe link only", "Terms of service"]},
+
+  // Chapter 19
+  {q: "The simplest way to enter a foreign market is through:", correct: "Exporting", distractors: ["Direct investment", "Joint ownership", "Management contracting"]},
+  {q: "When entering a foreign market, companies typically start with indirect exporting, working through:", correct: "Independent intermediaries", distractors: ["Their own sales force", "Foreign subsidiaries", "Government agencies only"]},
+  {q: "Working with foreign companies to produce or market products or services is known as:", correct: "Joint venturing", distractors: ["Direct investment", "Exporting", "Standardized marketing"]},
+  {q: "Entering a global market by developing an agreement with an entity within that market to use the company's brand, trademark, or other item of value in return for payment is:", correct: "Licensing", distractors: ["Contract manufacturing", "Joint ownership", "Direct investment"]},
+  {q: "An advantage of licensing is that the company:", correct: "Gains entry at little risk or investment", distractors: ["Maintains full control of manufacturing", "Maximizes profit margins", "Avoids any local partners"]},
+  {q: "In contract manufacturing, the company makes agreements with manufacturers to produce its product. This involves:", correct: "Decreased control over the manufacturing process and potentially decreased profit margins", distractors: ["Full control and higher margins", "No local presence", "Immediate ownership of factories"]},
+  {q: "A joint venture in which the domestic company supplies the management know-how to a company in another country that supplies the capital is:", correct: "Management contracting", distractors: ["Licensing", "Joint ownership", "Direct exporting"]},
+  {q: "Entering a foreign market by developing foreign-based assembly or manufacturing facilities is called:", correct: "Direct investment", distractors: ["Exporting", "Licensing", "Contract manufacturing"]},
+  {q: "Standardized global marketing involves essentially using:", correct: "The same marketing strategy approaches and marketing mix worldwide", distractors: ["Different strategies in every country", "Only local brands", "No advertising"]},
+  {q: "Adjusted marketing strategy and mix elements to each international target market is called:", correct: "Adapted global marketing", distractors: ["Standardized global marketing", "Straight product extension", "Exporting only"]},
+  {q: "Marketing a product in a global market without significantly changing either the product or its positioning and communication is:", correct: "Straight product extension", distractors: ["Product adaptation", "Product invention", "Adapted global marketing"]},
+  {q: "Changing the product to meet local preferences and conditions but leaving the positioning and communication largely unchanged is:", correct: "Product adaptation", distractors: ["Straight product extension", "Product invention", "Standardized marketing"]},
+  {q: "Creating something new to meet the needs of consumers in other countries is:", correct: "Product invention", distractors: ["Product adaptation", "Straight product extension", "Licensing"]},
+
+  // Chapter 20
+  {q: "An organized movement of citizens and government agencies to improve the rights and power of buyers in relation to sellers is called:", correct: "Consumerism", distractors: ["Environmentalism", "Sustainability vision", "Sense-of-mission marketing"]},
+  {q: "An organized movement designed to protect and improve people's current and future living environment is:", correct: "Environmentalism", distractors: ["Consumerism", "Customer-value marketing", "Consumer-centric marketing"]},
+  {q: "The term that captures the total negative atmospheric impact associated with a product or service is:", correct: "Carbon footprint / environmental cost", distractors: ["Brand equity", "Market share", "Profit margin"]},
+  {q: "Activities that focus on improving what companies already do to protect the environment are called:", correct: "Greening activities", distractors: ["Product invention", "Direct investment", "Comparative advertising"]},
+  {q: "At the most basic level of environmental sustainability, a company can practice:", correct: "Pollution prevention", distractors: ["Product stewardship only", "Sustainability vision only", "New clean technology only"]},
+  {q: "A company designs a new product line with the goal of making each product easy to recover, reuse, or recycle. This is the stage of:", correct: "Product stewardship", distractors: ["Pollution prevention", "Sustainability vision", "Consumerism"]},
+  {q: "A sustainability vision serves as a guide to the future by showing how the company's products, processes, and policies must evolve and:", correct: "What new technologies must be developed", distractors: ["How to cut all marketing spend", "How to avoid all regulations", "How to focus only on short-term profits"]},
+  {q: "Consumer-centric marketing means the company should view and organize its marketing activities from:", correct: "The customer's point of view", distractors: ["The competitor's point of view", "The investor's point of view only", "The production department's point of view"]},
+  {q: "When a company makes improvements in a product's quality, features, or convenience, it is practicing:", correct: "Customer-value marketing", distractors: ["Sense-of-mission marketing", "Consumerism", "Environmentalism"]},
+  {q: "Firms that define their purpose in broad social terms follow:", correct: "Sense-of-mission marketing", distractors: ["Customer-value marketing", "Consumer-centric marketing", "Standardized marketing"]},
+  {q: "In the societal marketing framework, products that give both high immediate satisfaction and high long-run benefits are called:", correct: "Desirable products", distractors: ["Deficient products", "Pleasing products", "Salutary products"]},
+  {q: "Products that give high immediate satisfaction but may hurt consumers in the long run are called:", correct: "Pleasing products", distractors: ["Desirable products", "Salutary products", "Deficient products"]},
+  {q: "Products that have low immediate appeal but may benefit consumers in the long run are called:", correct: "Salutary products", distractors: ["Pleasing products", "Desirable products", "Deficient products"]},
+  {q: "Products that have neither immediate appeal nor long-run benefits are called:", correct: "Deficient products", distractors: ["Desirable products", "Pleasing products", "Salutary products"]}
+];
+
+let pool = [];
+let currentIndex = -1;
+let currentOptions = [];
+let currentCorrectIndex = -1;
+let lastPositions = {}; // question index -> last correct position
+let answered = false;
+
+function init() {
+  document.getElementById('total').textContent = QUESTIONS.length;
+  loadProgress();
+  updateStats();
+}
+
+function loadProgress() {
+  const saved = localStorage.getItem('mktg361_mastered');
+  const masteredSet = saved ? new Set(JSON.parse(saved)) : new Set();
+  pool = QUESTIONS.map((_, i) => i).filter(i => !masteredSet.has(i));
+  // Shuffle pool initially
+  pool = shuffleArray(pool);
+}
+
+function saveProgress() {
+  const mastered = [];
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    if (!pool.includes(i)) mastered.push(i);
+  }
+  localStorage.setItem('mktg361_mastered', JSON.stringify(mastered));
+}
+
+function updateStats() {
+  const masteredCount = QUESTIONS.length - pool.length;
+  document.getElementById('mastered').textContent = masteredCount;
+  document.getElementById('remaining').textContent = pool.length;
+  const pct = QUESTIONS.length ? (masteredCount / QUESTIONS.length) * 100 : 0;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function startQuiz() {
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (pool.length === 0) {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('done-screen').classList.remove('hidden');
+    return;
+  }
+
+  answered = false;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').classList.remove('show');
+
+  // Pick next from pool (already shuffled-ish)
+  currentIndex = pool[0];
+  const q = QUESTIONS[currentIndex];
+
+  // Build options
+  let options = [q.correct, ...q.distractors];
+  options = shuffleArray(options);
+
+  // Ensure correct is not in the same position as last time
+  let correctPos = options.indexOf(q.correct);
+  const lastPos = lastPositions[currentIndex];
+  if (lastPos !== undefined && correctPos === lastPos && options.length > 1) {
+    // Swap with another position
+    const swapWith = (correctPos + 1) % options.length;
+    [options[correctPos], options[swapWith]] = [options[swapWith], options[correctPos]];
+    correctPos = swapWith;
+  }
+  lastPositions[currentIndex] = correctPos;
+  currentOptions = options;
+  currentCorrectIndex = correctPos;
+
+  document.getElementById('question-text').textContent = q.q;
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = String.fromCharCode(65 + i) + '. ' + opt;
+    btn.onclick = () => selectOption(i, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function selectOption(index, btn) {
+  if (answered) return;
+  answered = true;
+
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.classList.add('disabled'));
+
+  const isCorrect = index === currentCorrectIndex;
+  const feedback = document.getElementById('feedback');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.textContent = 'Correct!';
+    feedback.className = 'feedback show correct';
+    // Remove from pool
+    pool.shift();
+    // Reshuffle remaining so order changes
+    pool = shuffleArray(pool);
+    saveProgress();
+  } else {
+    btn.classList.add('wrong');
+    options[currentCorrectIndex].classList.add('correct');
+    feedback.textContent = 'Incorrect. The correct answer is highlighted. This question will return later.';
+    feedback.className = 'feedback show wrong';
+    // Move to end of pool so it recycles
+    const q = pool.shift();
+    pool.push(q);
+  }
+
+  updateStats();
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function resetProgress() {
+  localStorage.removeItem('mktg361_mastered');
+  lastPositions = {};
+  loadProgress();
+  updateStats();
+  document.getElementById('done-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+
+function shuffleArray(array) {
+  const a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+init();
+</script>
+</body>
+</html>
